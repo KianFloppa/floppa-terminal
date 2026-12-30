@@ -1,0 +1,30 @@
+{
+ "/": {
+  "date": "2026-12-30",
+  "hash": "23737ae364fadfbcef4da20e091fbccef9e01b573e4b8fed7ac89f41413e98aa"
+ },
+ "/contact/": {
+  "date": "2026-12-30",
+  "hash": "ddb653305b6a7d0a3d125510e8ad0d6cf860d80f3e8e05352df2b3c77ad03141"
+ },
+ "/download/": {
+  "date": "2026-12-30",
+  "hash": "a58dce5ec19462368906347e6e9b699dc2a6f5b3ee80c97487b3e4185fe0a8ef"
+ },
+ "/features/": {
+  "date": "2026-12-30",
+  "hash": "73d6679296647f9ef2ea1d621da6dda9369c0fa22c6b8648e7af016edd3dbe24"
+ },
+ "/legal/": {
+  "date": "2026-12-30",
+  "hash": "44f29efa45dcc3e7ea14739519003f5f315d06c5c9a504776b233ddbdcf87a1c"
+ },
+ "/patch-notes/": {
+  "date": "2026-12-30",
+  "hash": "8def5c41ccd86a8570360faed80873b2c1b2e4148f8afa11ae02b2a495fc407f"
+ },
+ "/privacy/": {
+  "date": "2026-12-30",
+  "hash": "4c8b5d6476358a5d48eb5e7ba0839da93fc0d6c837816e654aa2e2d14da4448d"
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "notes": "First version: tabs, split screens, search, links, four color sets, and copy and paste like on Windows.",
+  "date": "2026-12-30",
+  "windows": {
+    "file": "FloppaTerminal.exe",
+    "sha256": "5c8c8f07e6e51995d886f1d259778032b7a20c7d4a2a507b517487c0ebf80f8c"
+  },
+  "linux": {
+    "file": "floppa-terminal-linux-x86_64",
+    "sha256": "fde94afa14c339800c56e6db277ebd12fddf4f00d7e10e3953e6bc15ea124a40"
+  }
+}
