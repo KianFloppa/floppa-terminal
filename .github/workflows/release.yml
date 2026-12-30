@@ -1,0 +1,58 @@
+# Tests and builds Floppa Terminal on Windows and Linux, puts both files with version.json and the website into site/ and pushes them;
+# Cloudflare Pages puts that push online and installed copies can see the update. Starts when RELEASE (one line: what is new) is
+# pushed, or from the Actions tab. The version is the one in Cargo.toml.
+name: Release
+on:
+  push: {branches: [main], paths: [RELEASE]}
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: release}
+env: {CARGO_TERM_COLOR: never}
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test
+      - run: cargo build --release
+      - run: cp target/release/floppa-terminal.exe FloppaTerminal.exe
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        with: {name: windows, path: FloppaTerminal.exe}
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          rustup toolchain install stable --profile minimal && rustup default stable && rustup target add x86_64-unknown-linux-gnu
+          sudo apt-get update -q && sudo apt-get install -y -q libxkbcommon-dev libwayland-dev >/dev/null
+          pip install --break-system-packages -q ziglang cargo-zigbuild
+      - uses: Swatinem/rust-cache@v2
+      - run: |
+          cargo test
+          cargo zigbuild --release --target x86_64-unknown-linux-gnu.2.31
+          cp target/x86_64-unknown-linux-gnu/release/floppa-terminal floppa-terminal-linux-x86_64
+      - uses: actions/upload-artifact@v7
+        with: {name: linux, path: floppa-terminal-linux-x86_64}
+  publish:
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/download-artifact@v8
+        with: {path: built, merge-multiple: true}
+      - run: |
+          pip install --break-system-packages -q pillow fonttools brotli
+          FROM="$PWD/built" ./release.sh "$(cat RELEASE)"
+          rm -rf built
+          git config user.name "Floppa Terminal release"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A site tools
+          git commit -m "release $(grep -m1 '^version' Cargo.toml | cut -d'"' -f2): $(cat RELEASE)" || exit 0
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
