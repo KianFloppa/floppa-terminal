@@ -15,7 +15,7 @@ Website and downloads: [floppaterminal.pages.dev](https://floppaterminal.pages.d
 
 ## Building
 
-Release: raise `version` in Cargo.toml, write one line into `RELEASE` and push. GitHub tests, builds and publishes it.
+Release: raise `version` in Cargo.toml, write one line into `RELEASE` and push. GitHub tests, builds and publishes it. (0.1.0 is still in the releases of the FloppaOS repo; later versions are in the releases here.)
 
 `cargo build --release`, tests with `cargo test`.
 
