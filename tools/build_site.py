@@ -49,7 +49,7 @@ UPDATED = nice_date(VERSION.get("date") or LOG[0]["date"])
 
 
 def mb(name):
-    return f"{(OUT / name).stat().st_size / 1_000_000:.1f} MB"
+    return next(f"{x['size'] / 1_000_000:.1f} MB" for x in (VERSION["windows"], VERSION["linux"]) if x["file"] == name)
 
 
 SIZE = mb(EXE)

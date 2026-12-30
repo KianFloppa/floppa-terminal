@@ -1,58 +1,79 @@
-# Tests and builds Floppa Terminal on Windows and Linux, puts both files with version.json and the website into site/ and pushes them;
-# Cloudflare Pages puts that push online and installed copies can see the update. Starts when RELEASE (one line: what is new) is
-# pushed, or from the Actions tab. The version is the one in Cargo.toml.
-name: Release
+# Tests and builds Floppa Terminal for Linux and Windows, puts the programs into a GitHub release (tag v<version>)
+# and writes the website, which Cloudflare Pages takes from main. Starts when RELEASE (one line: what is new) is pushed.
+name: Floppa Terminal release
 on:
-  push: {branches: [main], paths: [RELEASE]}
-  workflow_dispatch:
-permissions: {contents: write}
-concurrency: {group: release}
-env: {CARGO_TERM_COLOR: never}
+  push:
+    branches: [main]
+    paths: [RELEASE]
+permissions:
+  contents: read
+concurrency:
+  group: release
+env:
+  CARGO_TERM_COLOR: never
 jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update -q && sudo apt-get install -yq libxkbcommon-dev libwayland-dev
+      - run: cargo test --quiet
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-zigbuild }
+      - run: pip install ziglang && rustup target add x86_64-unknown-linux-gnu
+      - run: |
+          cargo zigbuild --release --target x86_64-unknown-linux-gnu.2.31
+          mkdir out && cp target/x86_64-unknown-linux-gnu/release/floppa-terminal out/floppa-terminal-linux-x86_64
+          out/floppa-terminal-linux-x86_64 --version
+      - uses: actions/upload-artifact@v7
+        with: { name: linux, path: out }
   windows:
     runs-on: windows-latest
-    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test
+      - run: cargo test --quiet
       - run: cargo build --release
-      - run: cp target/release/floppa-terminal.exe FloppaTerminal.exe
-        shell: bash
+      - name: The window opens, and a picture of it
+        shell: pwsh
+        run: |
+          Copy-Item target/release/floppa-terminal.exe FloppaTerminal.exe
+          $p = Start-Process (Resolve-Path FloppaTerminal.exe).Path -PassThru -RedirectStandardError err.txt
+          Start-Sleep 10
+          Get-Content err.txt
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $s.Width, $s.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+          $i.Save("$pwd/window.png")
+          if ($p.HasExited) { throw "the program ended: $($p.ExitCode)" }
+          $p.Kill()
       - uses: actions/upload-artifact@v7
-        with: {name: windows, path: FloppaTerminal.exe}
-  linux:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-      - run: |
-          rustup toolchain install stable --profile minimal && rustup default stable && rustup target add x86_64-unknown-linux-gnu
-          sudo apt-get update -q && sudo apt-get install -y -q libxkbcommon-dev libwayland-dev >/dev/null
-          pip install --break-system-packages -q ziglang cargo-zigbuild
-      - uses: Swatinem/rust-cache@v2
-      - run: |
-          cargo test
-          cargo zigbuild --release --target x86_64-unknown-linux-gnu.2.31
-          cp target/x86_64-unknown-linux-gnu/release/floppa-terminal floppa-terminal-linux-x86_64
+        if: always()
+        with: { name: windows-picture, path: window.png }
       - uses: actions/upload-artifact@v7
-        with: {name: linux, path: floppa-terminal-linux-x86_64}
+        with: { name: windows, path: FloppaTerminal.exe }
   publish:
-    needs: [windows, linux]
-    runs-on: ubuntu-24.04
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
-        with: {ref: main, fetch-depth: 0}
+        with: { ref: main }
       - uses: actions/download-artifact@v8
-        with: {path: built, merge-multiple: true}
-      - run: |
-          pip install --break-system-packages -q pillow fonttools brotli
-          FROM="$PWD/built" ./release.sh "$(cat RELEASE)"
-          rm -rf built
+        with: { path: /tmp/built }
+      - run: pip install --break-system-packages -q pillow fonttools brotli   # for the website's pictures and fonts
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          mkdir /tmp/both && cp /tmp/built/linux/floppa-terminal-linux-x86_64 /tmp/built/windows/FloppaTerminal.exe /tmp/both/
+          gh release create "v$V" /tmp/both/* --target "$GITHUB_SHA" --title "Floppa Terminal $V" --notes "$(cat RELEASE)"$'\n\n'"Website: https://floppaterminal.pages.dev"
+          FROM=/tmp/both ./release.sh "$(cat RELEASE)"
           git config user.name "Floppa Terminal release"
           git config user.email "actions@users.noreply.github.com"
-          git add -A site tools
-          git commit -m "release $(grep -m1 '^version' Cargo.toml | cut -d'"' -f2): $(cat RELEASE)" || exit 0
-          git pull --rebase --autostash origin main
-          git push origin HEAD:main
+          git add -A site && git commit -m "Website for Floppa Terminal $V"
+          git pull --rebase origin main && git push origin HEAD:main
