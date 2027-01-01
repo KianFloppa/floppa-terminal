@@ -17,7 +17,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "site"
 SRC = ROOT / "tools" / "site"
 HOST = "https://floppaterminal.pages.dev"
-PATREON = "https://www.patreon.com/c/kianfloppa"
 IMPRINT = "https://mein.online-impressum.de/kianfloppa/"
 CONTACT = "https://floppaland.com/contact/"
 DISCORD = "https://discord.gg/eMkAEEGpPB"
@@ -82,7 +81,7 @@ def header(path):
 
 
 FOOTER = f"""<footer class="foot"><div class="wrap">
-<div id="kf-footer" data-by="Made by" data-links="Legal imprint|{IMPRINT};Privacy|/privacy/;Terms|/legal/;Source code|{GITHUB}" data-note="Only official download: floppaterminal.pages.dev. Not affiliated with Microsoft. Windows is a trademark of Microsoft Corporation."></div>
+<div id="kf-footer" data-by="Made by" data-links="Privacy|/privacy/;Terms|/legal/;Source code|{GITHUB}" data-note="Only official download: floppaterminal.pages.dev. Not affiliated with Microsoft. Windows is a trademark of Microsoft Corporation."></div>
 </div></footer>
 <script src="/assets/kf-footer.js?v={asset_v('kf-footer.js')}" defer></script>
 <script src="/now/count.js" defer></script>"""
@@ -174,11 +173,7 @@ def home():
 <a class="fact" href="/features/#links"><b>Links you can click</b><span>Hold Ctrl and click a web address to open it.</span></a>
 <a class="fact" href="/features/#safe"><b>Asks before it closes</b><span>A running program is never closed by accident, and pasted text can't press keys.</span></a>
 </div></div>
-<div class="wrap"><div class="more"><h2>More free tools</h2><div class="more-list"><a href="https://floppacalculator.pages.dev/"><img src="/assets/more-floppa-calculator.png" alt="" width="40" height="40" loading="lazy"><span><b>Floppa Calculator</b>Exact results, scientific and programmer mode, in one small app.</span></a><a href="https://floppanotepad.pages.dev/"><img src="/assets/more-floppa-notepad.png" alt="" width="40" height="40" loading="lazy"><span><b>Floppad</b>A fast notepad with tabs, without AI. Replaces the Windows Notepad.</span></a></div></div></div>
-<div class="wrap"><div class="support">
-<p><b>Free, no ads, no account.</b> Made by KianFloppa. Support on Patreon means more time for Floppa Terminal and my other projects.</p>
-<a class="btn-line" href="{PATREON}" rel="noopener">Support on Patreon</a>
-</div></div>"""
+<div class="wrap"><div class="more"><h2>More free tools</h2><div class="more-list"><a href="https://floppacalculator.pages.dev/"><img src="/assets/more-floppa-calculator.png" alt="" width="40" height="40" loading="lazy"><span><b>Floppa Calculator</b>Exact results, scientific and programmer mode, in one small app.</span></a><a href="https://floppanotepad.pages.dev/"><img src="/assets/more-floppa-notepad.png" alt="" width="40" height="40" loading="lazy"><span><b>Floppad</b>A fast notepad with tabs, without AI. Replaces the Windows Notepad.</span></a></div></div></div>"""
     page("/", 'Floppa Terminal: free, fast terminal for Linux and Windows', SHORT, main, ld=[SITE_LD, APP_LD], extra_head=f'<meta name="msvalidate.01" content="{BING}">\n')
 
 
@@ -240,7 +235,6 @@ def download():
 <p>Linux: <code class="hash">{VERSION["linux"]["sha256"]}</code></p>
 </details>
 <p class="small">Everything the app can do is on the <a href="/features/">features page</a>. Every version is in the <a href="/patch-notes/">patch notes</a>.</p>
-<p class="small">Floppa Terminal is free. If it helps you, you can <a href="{PATREON}" rel="noopener">support it on Patreon</a>.</p>
 </div>"""
     page("/download/", "Download – Floppa Terminal",
          f"Download Floppa Terminal {VER} for Windows or Linux for free, and what to click when your browser or SmartScreen warns you about the new app.",
